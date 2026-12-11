@@ -26,13 +26,14 @@ button:disabled{opacity:.5}
 .res.bad{background:#FBE3DF;color:#7A1A12}
 .res .big{font-size:22px}
 .res small{display:block;font-weight:500;font-size:13px}
+.call{display:flex;align-items:center;justify-content:center;min-height:52px;margin:10px 0 4px;border-radius:999px;background:var(--y);color:var(--ink);border:3px solid var(--ink);text-decoration:none;font-size:18px;direction:ltr}
 .nokey{background:#FBE3DF;border:3px solid var(--ink);border-radius:18px;padding:14px;font-weight:700}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>صرف جوايز العجلة</h1>
-  <p class="sub">اكتب كود الجايزة اللي على موبايل الزبون، واتأكد قبل ما تدّيله حاجة.</p>
+  <p class="sub">اكتب كود الجايزة اللي على موبايل الزبون، ورن على رقمه قبل ما تدّيله حاجة.</p>
   <div class="nokey" id="nokey" hidden>الصفحة دي محتاجة لينك العامل الكامل. افتحها من اللينك اللي صاحب العربية بعتهولك.</div>
   <form class="card" id="f" novalidate>
     <label for="c">كود الجايزة</label>
@@ -63,7 +64,9 @@ button:disabled{opacity:.5}
     call('check',current).then(r=>{
       if(r.error){show(0,false);line(r.error,'big');if(r.prize)line('الجايزة: '+r.prize);if(r.usedAt)line('اتصرفت الساعة '+r.usedAt);return}
       show(0,true);line('✓ الكود صالح','big');line('الجايزة: '+r.prize);line('الاسم: '+r.name);
-      const s=document.createElement('small');s.textContent='لف النهارده الساعة '+r.time+' · اطلب منه يوريك رقمه: …'+String(r.phone).slice(-3);$('res').appendChild(s);
+      const s=document.createElement('small');s.textContent='لف النهارده الساعة '+r.time;$('res').appendChild(s);
+      const t=document.createElement('a');t.className='call';t.href='tel:'+r.phone;t.textContent='رن على '+r.phone;$('res').appendChild(t);
+      const w=document.createElement('small');w.textContent='لازم موبايل الزبون يرن قدامك. لو مرنّش، متصرفش.';$('res').appendChild(w);
       $('pay').hidden=false;
     }).catch(()=>{show(0,false);line('النت فصل… جرّب تاني.')}).finally(()=>{$('chk').disabled=false;$('chk').textContent='اتأكد من الكود'});
   });
