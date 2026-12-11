@@ -33,12 +33,12 @@ button:disabled{opacity:.5}
 <body>
 <main class="wrap">
   <h1>صرف جوايز العجلة</h1>
-  <p class="sub">اكتب كود الجايزة اللي على موبايل الزبون، ورن على رقمه قبل ما تدّيله حاجة.</p>
+  <p class="sub">اكتب رقم موبايل الزبون، ورن عليه قبل ما تدّيله حاجة.</p>
   <div class="nokey" id="nokey" hidden>الصفحة دي محتاجة لينك العامل الكامل. افتحها من اللينك اللي صاحب العربية بعتهولك.</div>
   <form class="card" id="f" novalidate>
-    <label for="c">كود الجايزة</label>
-    <input id="c" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FR-XXXXX" maxlength="10">
-    <button class="check" id="chk" type="submit">اتأكد من الكود</button>
+    <label for="c">رقم موبايل الزبون (أو كود الجايزة)</label>
+    <input id="c" type="text" inputmode="tel" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="01xxxxxxxxx" maxlength="11">
+    <button class="check" id="chk" type="submit">دوّر على الجايزة</button>
     <div class="res" id="res" hidden aria-live="polite"></div>
     <button class="pay" id="pay" type="button" hidden>اصرف الجايزة</button>
   </form>
@@ -51,7 +51,7 @@ button:disabled{opacity:.5}
   try{if(key)localStorage.setItem('frota_k',key);else key=localStorage.getItem('frota_k')||''}catch(e){}
   if(key)history.replaceState(null,'',location.pathname);
   if(!key){$('nokey').hidden=false;$('f').hidden=true}
-  const norm=v=>{v=v.toUpperCase().replace(/\s/g,'');if(/^[A-Z0-9]{5}$/.test(v))v='FR-'+v;if(/^FR[A-Z0-9]{5}$/.test(v))v='FR-'+v.slice(2);return v};
+  const norm=v=>{v=v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[\s-]/g,'');if(/^01\d{9}$/.test(v))return v;if(/^[A-Z0-9]{5}$/.test(v))v='FR-'+v;if(/^FR[A-Z0-9]{5}$/.test(v))v='FR-'+v.slice(2);return v};
   const show=(r,ok)=>{const b=$('res');b.hidden=false;b.className='res '+(ok?'good':'bad');b.innerHTML=''};
   const line=(t,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('res').appendChild(d)};
   const call=(action,code)=>fetch(API,{method:'POST',body:JSON.stringify({action,key,code})}).then(x=>x.json());
@@ -59,16 +59,16 @@ button:disabled{opacity:.5}
   $('f').addEventListener('submit',e=>{
     e.preventDefault();$('pay').hidden=true;
     current=norm($('c').value);$('c').value=current;
-    if(!/^FR-[A-Z0-9]{5}$/.test(current)){show(0,false);line('الكود لازم يبقى FR- وبعده 5 حروف وأرقام.');return}
+    if(!/^FR-[A-Z0-9]{5}$/.test(current)&&!/^01[0125]\d{8}$/.test(current)){show(0,false);line('اكتب رقم موبايل الزبون 11 رقم.');return}
     $('chk').disabled=true;$('chk').textContent='ثانية…';
     call('check',current).then(r=>{
       if(r.error){show(0,false);line(r.error,'big');if(r.prize)line('الجايزة: '+r.prize);if(r.usedAt)line('اتصرفت الساعة '+r.usedAt);return}
-      show(0,true);line('✓ الكود صالح','big');line('الجايزة: '+r.prize);line('الاسم: '+r.name);
+      show(0,true);line('✓ عنده جايزة صالحة','big');line('الجايزة: '+r.prize);line('الاسم: '+r.name);
       const s=document.createElement('small');s.textContent='لف النهارده الساعة '+r.time;$('res').appendChild(s);
       const t=document.createElement('a');t.className='call';t.href='tel:'+r.phone;t.textContent='رن على '+r.phone;$('res').appendChild(t);
       const w=document.createElement('small');w.textContent='لازم موبايل الزبون يرن قدامك. لو مرنّش، متصرفش.';$('res').appendChild(w);
       $('pay').hidden=false;
-    }).catch(()=>{show(0,false);line('النت فصل… جرّب تاني.')}).finally(()=>{$('chk').disabled=false;$('chk').textContent='اتأكد من الكود'});
+    }).catch(()=>{show(0,false);line('النت فصل… جرّب تاني.')}).finally(()=>{$('chk').disabled=false;$('chk').textContent='دوّر على الجايزة'});
   });
   $('pay').addEventListener('click',()=>{
     $('pay').disabled=true;$('pay').textContent='ثانية…';
