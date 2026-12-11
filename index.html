@@ -66,6 +66,7 @@ p{margin:0}
 .wform label{display:block;font-weight:700;font-size:14px;margin:2px 0 6px}
 .wform input[type=tel],.wform input[type=text]{width:100%;min-height:52px;border-radius:14px;border:3px solid var(--ink);padding:0 14px;font:700 18px 'Lemonada',sans-serif;background:#fff;color:var(--ink);margin-bottom:12px}
 .wform input[type=tel]{direction:ltr;text-align:right}
+.wform input.sc{direction:ltr;text-align:center;font:400 26px 'Lilita One',sans-serif;letter-spacing:6px;text-transform:uppercase}
 .wform input[type=text]{font-weight:500;font-size:16px}
 .wok{display:flex!important;gap:10px;align-items:flex-start;font-size:13px!important;font-weight:600!important;line-height:1.6}
 .wok input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
@@ -110,7 +111,7 @@ footer b{font:400 22px 'Lilita One',sans-serif;letter-spacing:1px}
 <section class="play" id="play">
   <div class="wrap">
     <h2>لف عجلة فروتة</h2>
-    <p class="sub">سجّل اسمك ورقمك ولف. لفة واحدة لكل رقم في اليوم.</p>
+    <p class="sub">مع كل كوباية بتاخد كارت عليه <b>كود لف</b>. اكتبه هنا مع رقمك واسمك ولف. لفة واحدة لكل رقم في اليوم.</p>
     <div class="follow">
       <a class="btn" id="tt" href="https://www.tiktok.com/@froota.corn" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg>
@@ -121,6 +122,8 @@ footer b{font:400 22px 'Lilita One',sans-serif;letter-spacing:1px}
       <svg viewBox="0 0 300 300" role="img" aria-label="عجلة الجوايز"><g id="wheel"></g><circle cx="150" cy="150" r="146" fill="none" stroke="#FFD23F" stroke-width="8"/><circle cx="150" cy="150" r="26" fill="#141210" stroke="#FFD23F" stroke-width="5"/><text x="150" y="156" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#FFD23F">FROTA</text></svg>
     </div>
     <form class="wform" id="wf" novalidate>
+      <label for="sc">كود اللف (من الكارت اللي مع الكوباية)</label>
+      <input id="sc" class="sc" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="مثال: K7M3RA" maxlength="6" required>
       <label for="ph">رقم موبايلك</label>
       <input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11" required>
       <label for="nm">اسمك الثلاثي</label>
@@ -169,11 +172,11 @@ footer b{font:400 22px 'Lilita One',sans-serif;letter-spacing:1px}
 
   /* wheel */
   const PRIZES=[
-    {t:'حظ أوفر… لف بكرة',s:'لف بكرة',w:40,c:'#141210',f:'#FFD23F',win:false},
-    {t:'صوص زيادة ببلاش',s:'صوص زيادة',w:20,c:'#FFD23F',f:'#141210',win:true},
-    {t:'دوريتوس ببلاش على طلبك',s:'دوريتوس',w:20,c:'#E63A24',f:'#FFFFFF',win:true},
-    {t:'خصم 5 جنيه على طلبك',s:'خصم 5 ج',w:15,c:'#FFF6DA',f:'#141210',win:true},
-    {t:'كوباية زبدة وبهارات وسط ببلاش!',s:'كوباية ببلاش',w:5,c:'#E63A24',f:'#FFFFFF',win:true}
+    {t:'حظ أوفر… لف بكرة',s:'لف بكرة',w:70,c:'#141210',f:'#FFD23F',win:false},
+    {t:'صوص زيادة ببلاش',s:'صوص زيادة',w:12,c:'#FFD23F',f:'#141210',win:true},
+    {t:'دوريتوس ببلاش على طلبك',s:'دوريتوس',w:12,c:'#E63A24',f:'#FFFFFF',win:true},
+    {t:'خصم 5 جنيه على طلبك',s:'خصم 5 ج',w:5.5,c:'#FFF6DA',f:'#141210',win:true},
+    {t:'كوباية زبدة وبهارات وسط ببلاش!',s:'كوباية ببلاش',w:0.5,c:'#E63A24',f:'#FFFFFF',win:true}
   ];
   const wheel=$('wheel'),seg=360/PRIZES.length;
   const pt=(a,r)=>{const rad=(a-90)*Math.PI/180;return [150+r*Math.cos(rad),150+r*Math.sin(rad)]};
@@ -182,19 +185,21 @@ footer b{font:400 22px 'Lilita One',sans-serif;letter-spacing:1px}
   const API='https://script.google.com/macros/s/AKfycbzsNEQhwb31vangHcsbULZo8SjB_QyJA_17eDW1qD8JHGiikotDF80aLjsx0S28eHw6/exec';
   let turned=0;
   const tick=()=>{$('clock').textContent='الوقت دلوقتي: '+new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',second:'2-digit',day:'numeric',month:'numeric',year:'numeric'})};
-  const showR=r=>{$('prize').textContent=r.already?('إنت لفيت النهارده: '+r.prize):(r.win?'مبروك! '+r.prize:r.prize);$('code').textContent=r.code;$('code').style.display=r.win?'inline-block':'none';$('note').style.display=r.win?'block':'none';$('result').hidden=false;tick();setInterval(tick,1000);$('result').scrollIntoView({behavior:'smooth',block:'center'})};
+  const showR=r=>{$('prize').textContent=r.already?('إنت لفيت النهارده: '+r.prize):(r.win?'مبروك! '+r.prize:r.prize);$('code').textContent=r.code;$('code').style.display=r.win?'inline-block':'none';$('note').style.display=r.win?'block':'none';if(r.keep){$('note').textContent=(r.win?'ورّي الشاشة دي للي على العربية. صالحة النهارده بس. ':'')+'كود اللف اللي معاك لسه شغال، لف بيه بكرة.';$('note').style.display='block'}$('result').hidden=false;tick();setInterval(tick,1000);$('result').scrollIntoView({behavior:'smooth',block:'center'})};
   const land=i=>{turned+=360*6+(360-(i*seg+seg/2))-(turned%360)+(Math.random()*seg*.6-seg*.3);wheel.style.transform=`rotate(${turned}deg)`};
   const reset=()=>{$('spin').disabled=false;$('spin').textContent='لف العجلة!'};
   $('wf').addEventListener('submit',e=>{
     e.preventDefault();$('err').textContent='';
     const ph=$('ph').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'');
     const nm=$('nm').value.trim().replace(/\s+/g,' ');
+    const sc=$('sc').value.toUpperCase().replace(/[\s-]/g,'');
+    if(!/^[A-Z0-9]{6}$/.test(sc)){$('err').textContent='اكتب كود اللف اللي على الكارت (6 حروف وأرقام).';$('sc').focus();return}
     if(!/^01[0125]\d{8}$/.test(ph)){$('err').textContent='اكتب رقم موبايلك 11 رقم يبدأ بـ 01.';$('ph').focus();return}
     if(nm.split(' ').filter(w=>w.length>=2).length<3){$('err').textContent='اكتب اسمك ثلاثي (3 أسامي).';$('nm').focus();return}
     if(!$('ok').checked){$('err').textContent='لازم توافق الأول عشان تلف.';return}
     $('spin').disabled=true;$('spin').textContent='ثانية…';
     $('wheel').scrollIntoView({behavior:'smooth',block:'center'});
-    fetch(API,{method:'POST',body:JSON.stringify({phone:ph,name:nm})}).then(x=>x.json()).then(r=>{
+    fetch(API,{method:'POST',body:JSON.stringify({phone:ph,name:nm,spin:sc})}).then(x=>x.json()).then(r=>{
       if(r.error){$('err').textContent=r.error;reset();return}
       $('wf').hidden=true;
       if(r.already){wheel.style.transition='none';land(r.i);showR(r);return}
